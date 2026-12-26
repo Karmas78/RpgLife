@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">RPG Life</string>
+    <string name="widget_description">Tu nivel, minutos de hoy y acceso rápido para registrar</string>
+    <string name="shortcut_register">Registrar</string>
+    <string name="shortcut_register_long">Registrar actividad</string>
+    <string name="shortcut_timer">Temporizador</string>
+    <string name="shortcut_timer_long">Abrir temporizador</string>
+    <string name="shortcut_quests">Misiones</string>
+    <string name="shortcut_quests_long">Ver misiones</string>
+    <string name="shortcut_stats">Estadísticas</string>
+    <string name="shortcut_stats_long">Ver estadísticas</string>
+</resources>

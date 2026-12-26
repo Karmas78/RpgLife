@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tab_activities"
+        android:shortcutId="register"
+        android:shortcutLongLabel="@string/shortcut_register_long"
+        android:shortcutShortLabel="@string/shortcut_register">
+        <intent
+            android:action="com.karmas.rpglife.action.OPEN_ACTIVITIES"
+            android:targetClass="com.karmas.rpglife.MainActivity"
+            android:targetPackage="com.karmas.rpglife" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_flame"
+        android:shortcutId="timer"
+        android:shortcutLongLabel="@string/shortcut_timer_long"
+        android:shortcutShortLabel="@string/shortcut_timer">
+        <intent
+            android:action="com.karmas.rpglife.action.OPEN_TIMER"
+            android:targetClass="com.karmas.rpglife.MainActivity"
+            android:targetPackage="com.karmas.rpglife" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tab_quests"
+        android:shortcutId="quests"
+        android:shortcutLongLabel="@string/shortcut_quests_long"
+        android:shortcutShortLabel="@string/shortcut_quests">
+        <intent
+            android:action="com.karmas.rpglife.action.OPEN_QUESTS"
+            android:targetClass="com.karmas.rpglife.MainActivity"
+            android:targetPackage="com.karmas.rpglife" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_star"
+        android:shortcutId="stats"
+        android:shortcutLongLabel="@string/shortcut_stats_long"
+        android:shortcutShortLabel="@string/shortcut_stats">
+        <intent
+            android:action="com.karmas.rpglife.action.OPEN_STATS"
+            android:targetClass="com.karmas.rpglife.MainActivity"
+            android:targetPackage="com.karmas.rpglife" />
+    </shortcut>
+</shortcuts>
