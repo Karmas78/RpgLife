@@ -3,6 +3,7 @@ package com.karmas.rpglife.data
 import android.content.Context
 import androidx.room.withTransaction
 import com.karmas.rpglife.domain.ExperienceManager
+import com.karmas.rpglife.domain.JobSystem
 import com.karmas.rpglife.domain.QuestLogic
 import com.karmas.rpglife.domain.RewardEngine
 import com.karmas.rpglife.domain.SkillManager
@@ -25,6 +26,7 @@ data class GameOutcome(
     val questsCompleted: List<String> = emptyList(),
     val achievementsUnlocked: List<String> = emptyList(),
     val surpriseItem: String? = null,
+    val jobChangedTo: String? = null,
     val message: String = ""
 )
 
@@ -268,6 +270,7 @@ class GameRepository(private val db: AppDatabase) {
         var character = dao.getCharacter()
             ?: return GameOutcome(message = "Primero crea tu personaje")
         val startLevel = character.level
+        val startJobName = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name
         val (dayStart, dayEnd) = dayBounds(now)
         val alreadyToday = dao.getLogsBetween(dayStart, dayEnd)
             .filter { it.activityId == activityId }
@@ -324,7 +327,9 @@ class GameRepository(private val db: AppDatabase) {
             logId = logId, xpAwarded = reward.totalXp, breakdown = reward.breakdown,
             leveledUp = leveled || character.level > startLevel, newLevel = character.level,
             questsCompleted = questsCompleted, achievementsUnlocked = unlocked,
-            surpriseItem = surprise, message = message
+            surpriseItem = surprise,
+            jobChangedTo = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name.takeIf { it != startJobName },
+            message = message
         )
     }
 
@@ -406,6 +411,7 @@ class GameRepository(private val db: AppDatabase) {
             ?: return@withTransaction GameOutcome(message = "Registro no encontrado")
         val character = dao.getCharacter()
             ?: return@withTransaction GameOutcome(message = "Primero crea tu personaje")
+        val startJobName = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name
         val newTotal = (character.totalXp - log.xpAwarded.toLong()).coerceAtLeast(0L)
         val levelOut = ExperienceManager.fromTotalXp(newTotal)
         val updatedCharacter = character.copy(level = levelOut.level, xp = levelOut.currentXp, totalXp = levelOut.totalXp)
@@ -429,7 +435,33 @@ class GameRepository(private val db: AppDatabase) {
         GameOutcome(
             xpAwarded = -log.xpAwarded,
             message = "Registro eliminado. La XP de ese registro fue descontada.",
-            newLevel = updatedCharacter.level
+            newLevel = updatedCharacter.level,
+            jobChangedTo = JobSystem.jobFor(updatedCharacter.characterClass, updatedCharacter.level, updatedCharacter.rebirths).name.takeIf { it != startJobName }
+        )
+    }
+
+    suspend fun rebirth(): GameOutcome = db.withTransaction {
+        val character = dao.getCharacter()
+            ?: return@withTransaction GameOutcome(message = "Primero crea tu personaje")
+        if (character.level < JobSystem.MAX_LEVEL) {
+            return@withTransaction GameOutcome(message = "Alcanza el nivel 99 para renacer.")
+        }
+        val now = System.currentTimeMillis()
+        val newRebirths = character.rebirths + 1
+        val updated = character.copy(level = 1, xp = 0, rebirths = newRebirths)
+        dao.upsertCharacter(updated)
+        dao.insertTransaction(
+            ExperienceTransactionEntity(
+                amount = 0, reason = "Renacimiento $newRebirths",
+                sourceType = "REBIRTH", sourceId = "rebirth-$newRebirths",
+                timestamp = now, balanceAfter = updated.totalXp
+            )
+        )
+        val job = JobSystem.jobFor(updated.characterClass, 1, newRebirths)
+        GameOutcome(
+            newLevel = 1,
+            jobChangedTo = job.name,
+            message = "¡Has renacido! Comienzas una nueva vida como ${job.name}. Conservas tu XP total, habilidades, inventario, logros y misiones."
         )
     }
 
@@ -560,6 +592,7 @@ class GameRepository(private val db: AppDatabase) {
         dao.updateBook(updated)
         var character = dao.getCharacter() ?: return@withTransaction GameOutcome(message = "Primero crea tu personaje")
         val startLevel = character.level
+        val startJobName = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name
         val reward = RewardEngine.libraryReward("BOOK")
         val (c, _) = grantXp(character, reward.xp, reward.label, "LIBRARY", "book:$id", now)
         character = c
@@ -575,7 +608,9 @@ class GameRepository(private val db: AppDatabase) {
         GameOutcome(
             xpAwarded = reward.xp, breakdown = "${reward.label}: ${reward.xp} XP",
             leveledUp = character.level > startLevel, newLevel = character.level,
-            questsCompleted = questsCompleted, achievementsUnlocked = unlocked, message = "¡Libro terminado!"
+            questsCompleted = questsCompleted, achievementsUnlocked = unlocked,
+            jobChangedTo = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name.takeIf { it != startJobName },
+            message = "¡Libro terminado!"
         )
     }
 
@@ -596,6 +631,7 @@ class GameRepository(private val db: AppDatabase) {
             listenedMinutes = if (item.totalMinutes > 0) item.totalMinutes else item.listenedMinutes))
         var character = dao.getCharacter() ?: return@withTransaction GameOutcome(message = "Primero crea tu personaje")
         val startLevel = character.level
+        val startJobName = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name
         val reward = RewardEngine.libraryReward("AUDIOBOOK")
         val (c, _) = grantXp(character, reward.xp, reward.label, "LIBRARY", "audiobook:$id", now)
         character = c
@@ -611,7 +647,9 @@ class GameRepository(private val db: AppDatabase) {
         GameOutcome(
             xpAwarded = reward.xp, breakdown = "${reward.label}: ${reward.xp} XP",
             leveledUp = character.level > startLevel, newLevel = character.level,
-            questsCompleted = questsCompleted, achievementsUnlocked = unlocked, message = "¡Audiolibro terminado!"
+            questsCompleted = questsCompleted, achievementsUnlocked = unlocked,
+            jobChangedTo = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name.takeIf { it != startJobName },
+            message = "¡Audiolibro terminado!"
         )
     }
 
@@ -631,6 +669,7 @@ class GameRepository(private val db: AppDatabase) {
         dao.updateGame(game.copy(status = "COMPLETED", finishDate = now, rewardGranted = true))
         var character = dao.getCharacter() ?: return@withTransaction GameOutcome(message = "Primero crea tu personaje")
         val startLevel = character.level
+        val startJobName = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name
         val reward = RewardEngine.libraryReward("GAME")
         val (c, _) = grantXp(character, reward.xp, reward.label, "LIBRARY", "game:$id", now)
         character = c
@@ -646,7 +685,9 @@ class GameRepository(private val db: AppDatabase) {
         GameOutcome(
             xpAwarded = reward.xp, breakdown = "${reward.label}: ${reward.xp} XP",
             leveledUp = character.level > startLevel, newLevel = character.level,
-            questsCompleted = questsCompleted, achievementsUnlocked = unlocked, message = "¡Videojuego completado!"
+            questsCompleted = questsCompleted, achievementsUnlocked = unlocked,
+            jobChangedTo = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name.takeIf { it != startJobName },
+            message = "¡Videojuego completado!"
         )
     }
 
@@ -666,6 +707,7 @@ class GameRepository(private val db: AppDatabase) {
         dao.updateCourse(course.copy(progress = 100, status = "COMPLETED", rewardGranted = true))
         var character = dao.getCharacter() ?: return@withTransaction GameOutcome(message = "Primero crea tu personaje")
         val startLevel = character.level
+        val startJobName = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name
         val reward = RewardEngine.libraryReward("COURSE")
         val (c, _) = grantXp(character, reward.xp, reward.label, "LIBRARY", "course:$id", now)
         character = c
@@ -681,7 +723,9 @@ class GameRepository(private val db: AppDatabase) {
         GameOutcome(
             xpAwarded = reward.xp, breakdown = "${reward.label}: ${reward.xp} XP",
             leveledUp = character.level > startLevel, newLevel = character.level,
-            questsCompleted = questsCompleted, achievementsUnlocked = unlocked, message = "¡Curso o proyecto terminado!"
+            questsCompleted = questsCompleted, achievementsUnlocked = unlocked,
+            jobChangedTo = JobSystem.jobFor(character.characterClass, character.level, character.rebirths).name.takeIf { it != startJobName },
+            message = "¡Curso o proyecto terminado!"
         )
     }
 
@@ -818,7 +862,8 @@ class GameRepository(private val db: AppDatabase) {
     private fun CharacterEntity.toJ() = JSONObject().apply {
         put("id", id); put("name", name); put("characterClass", characterClass)
         put("level", level); put("xp", xp); put("totalXp", totalXp); put("createdAt", createdAt)
-        put("appearance", appearance); put("equippedTitle", equippedTitle ?: JSONObject.NULL)
+        put("appearance", appearance); put("rebirths", rebirths)
+        put("equippedTitle", equippedTitle ?: JSONObject.NULL)
         put("equippedCosmetic", equippedCosmetic ?: JSONObject.NULL)
     }
     private fun characterToJson(c: CharacterEntity) = c.toJ()
@@ -826,6 +871,7 @@ class GameRepository(private val db: AppDatabase) {
         id = o.optInt("id", 1), name = o.getString("name"), characterClass = o.getString("characterClass"),
         level = o.optInt("level", 1), xp = o.optInt("xp", 0), totalXp = o.optLong("totalXp", 0),
         createdAt = o.optLong("createdAt", System.currentTimeMillis()), appearance = o.optInt("appearance", 0),
+        rebirths = o.optInt("rebirths", 0),
         equippedTitle = o.strOrNull("equippedTitle"), equippedCosmetic = o.strOrNull("equippedCosmetic")
     )
 

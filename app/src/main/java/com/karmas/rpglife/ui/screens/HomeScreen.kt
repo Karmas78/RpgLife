@@ -40,6 +40,7 @@ import com.karmas.rpglife.R
 import com.karmas.rpglife.data.CharacterClass
 import com.karmas.rpglife.data.GameOutcome
 import com.karmas.rpglife.domain.ExperienceManager
+import com.karmas.rpglife.domain.JobSystem
 import com.karmas.rpglife.domain.QuestLogic
 import com.karmas.rpglife.domain.SkillManager
 import com.karmas.rpglife.domain.StatsCalculator
@@ -79,6 +80,7 @@ fun HomeScreen(
     onOpenActivities: () -> Unit,
     onOpenQuests: () -> Unit,
     onOpenStats: () -> Unit,
+    onOpenCharacter: () -> Unit,
     onContinueTimer: (String) -> Unit
 ) {
     val character by vm.character.collectAsStateWithLifecycle()
@@ -122,6 +124,8 @@ fun HomeScreen(
     }.sortedByDescending { (_, p, target) -> (p?.progress ?: 0).toFloat() / target.coerceAtLeast(1) }.firstOrNull()
 
     val tier = evolutionTier(c.level)
+    val job = JobSystem.jobFor(c.characterClass, c.level, c.rebirths)
+    val nextJob = JobSystem.nextJob(c.characterClass, c.level, c.rebirths)
     val nextTierLevel = when (tier) {
         0 -> 10
         1 -> 25
@@ -141,6 +145,13 @@ fun HomeScreen(
             nextDesc = "Sigue con ${activeTimerActivity?.name ?: "tu actividad"} o vuelve cuando termines. Puedes cerrar la app."
             nextCta = "Continuar temporizador"
             nextAction = { onContinueTimer(activeTimer.activityId) }
+        }
+        c.level >= JobSystem.MAX_LEVEL -> {
+            val rebornJob = JobSystem.jobFor(c.characterClass, 1, c.rebirths + 1)
+            nextTitle = "Has llegado al nivel 99"
+            nextDesc = "Renace para comenzar una nueva vida como ${rebornJob.name}. Conservas tu XP total, habilidades, inventario, logros y misiones."
+            nextCta = "Ir a Renacer"
+            nextAction = onOpenCharacter
         }
         primaryQuest != null -> {
             val (q, p, target) = primaryQuest
@@ -223,22 +234,23 @@ fun HomeScreen(
                 verticalAlignment = Alignment.Bottom
             ) {
                 HeroSprite(
-                    appearance = c.appearance,
+                    characterClass = c.characterClass,
                     level = c.level,
+                    rebirths = c.rebirths,
                     modifier = Modifier.size(116.dp)
                 )
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.padding(bottom = 8.dp)) {
                     Text(c.name, style = MaterialTheme.typography.titleLarge, color = RpgColors.Text)
                     Text(
-                        CharacterClass.displayName(c.characterClass) +
-                            (titleName?.let { " · $it" } ?: ""),
+                        job.name + (titleName?.let { " · $it" } ?: ""),
                         style = MaterialTheme.typography.bodyMedium,
                         color = RpgColors.Gold
                     )
                     Spacer(Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Tag("NIVEL ${c.level}")
+                        if (c.rebirths > 0) Tag("RENACIDO ${c.rebirths}", RpgColors.Orange)
                         Tag(evolutionTierName(tier).uppercase(), evolutionTierColor(tier))
                     }
                 }
@@ -253,7 +265,7 @@ fun HomeScreen(
                 Text(nextTitle.uppercase(), style = MaterialTheme.typography.titleSmall, color = RpgColors.Gold)
                 Text(nextDesc, style = MaterialTheme.typography.bodyMedium, color = RpgColors.Text)
                 RetroButton(nextCta, onClick = nextAction, modifier = Modifier.fillMaxWidth())
-                if (lastYesterday != null && activeTimer == null && nextPlan == null && primaryQuest == null) {
+                if (lastYesterday != null && activeTimer == null && nextPlan == null && primaryQuest == null && c.level < JobSystem.MAX_LEVEL) {
                     // ya es la acción principal
                 } else if (lastYesterday != null) {
                     RetroOutlinedButton(
@@ -298,6 +310,16 @@ fun HomeScreen(
                             modifier = Modifier.padding(top = 4.dp)
                         )
                     }
+                    Text(
+                        when {
+                            nextJob != null -> "Próximo cambio de profesión: ${nextJob.name} al nivel ${job.nextLevel}"
+                            c.level >= JobSystem.MAX_LEVEL -> "Nivel 99 alcanzado: puedes renacer en tu ficha de Personaje."
+                            else -> "Profesión máxima del ciclo: renace al nivel 99 para continuar."
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = RpgColors.Purple,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
                 }
             }
         }

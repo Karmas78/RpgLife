@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karmas.rpglife.domain.DayStat
 import com.karmas.rpglife.domain.ExperienceManager
+import com.karmas.rpglife.domain.JobSystem
 import com.karmas.rpglife.domain.StatsCalculator
 import com.karmas.rpglife.domain.StatsSnapshot
 import com.karmas.rpglife.ui.GameViewModel
@@ -87,6 +88,7 @@ fun StatsScreen(vm: GameViewModel) {
     val chaptersLogged = logs.filter { activityModality[it.activityId] == "CHAPTERS" }.sumOf { it.quantity }
 
     val c = character
+    val job = c?.let { JobSystem.jobFor(it.characterClass, it.level, it.rebirths) }
     val xpForNext = c?.let { ExperienceManager.xpForLevel(it.level) } ?: 0
     val xpRemaining = if (c != null && c.level < ExperienceManager.MAX_LEVEL) (xpForNext - c.xp).coerceAtLeast(0) else 0
     val xpLast7 = stats.days.takeLast(7).sumOf { it.xp }
@@ -395,6 +397,8 @@ fun StatsScreen(vm: GameViewModel) {
         SectionTitle("Nivel y progreso")
         RetroPanel(modifier = Modifier.fillMaxWidth()) {
             Column {
+                StatRow("Profesión actual", job?.name ?: "—")
+                StatRow("Renacimientos", c?.rebirths?.toString() ?: "0")
                 StatRow("Nivel actual", c?.level?.toString() ?: "—")
                 StatRow("XP en el nivel actual", if (c != null) "${c.xp} / ${if (c.level >= ExperienceManager.MAX_LEVEL) "MAX" else xpForNext.toString()}" else "—")
                 StatRow("XP total", c?.totalXp?.toString() ?: "—")

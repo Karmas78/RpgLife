@@ -39,7 +39,7 @@ object SoundHelper {
             ensure(context)
             val soundPool = pool ?: return
             when {
-                outcome.leveledUp -> soundPool.play(levelUpId, 0.8f, 0.8f, 1, 0, 1f)
+                outcome.leveledUp || outcome.jobChangedTo != null -> soundPool.play(levelUpId, 0.8f, 0.8f, 1, 0, 1f)
                 outcome.achievementsUnlocked.isNotEmpty() -> soundPool.play(achievementId, 0.8f, 0.8f, 1, 0, 1f)
                 outcome.questsCompleted.isNotEmpty() -> soundPool.play(questId, 0.8f, 0.8f, 1, 0, 1f)
             }

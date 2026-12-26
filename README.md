@@ -12,8 +12,19 @@ el personaje gana XP, sube de nivel, desarrolla habilidades, completa misiones, 
 ## Estado
 
 - Proyecto completo en `RpgLife/`, compilado y con pruebas unitarias aprobadas.
-- APK instalable: `RPG-Life-v1.3.apk` (en la raíz del proyecto).
+- APK instalable: `RPG-Life-v1.4.apk` (en la raíz del proyecto).
 - Funciona sin conexión y sin cuentas. Solo el actualizador consulta el canal de actualizaciones (GitHub Releases) cuando se abre Más o se pulsa «Buscar actualización».
+
+## Novedades de la v1.4
+
+- **Sistema de profesiones y renacimiento** inspirado en RPG clásicos:
+  - Ciclo normal: Aprendiz (1–9) → 1.ª profesión (10–29) → 2.ª profesión (30–69) → profesión máxima (70–99).
+  - Al **nivel 99** se puede **renacer** desde la ficha de Personaje: vuelves al nivel 1 como **Alto Aprendiz**, conservas XP total, habilidades, inventario, logros, misiones, diario y estadísticas, y comienzas un nuevo árbol de profesiones (cambios a los niveles 10 y 50).
+  - Se puede renacer repetidamente cada vez que se alcance el nivel 99; cada renacimiento añade el distintivo «Renacido N».
+  - Cada rama tiene sus propias profesiones: Guerrero → Caballero → Lord Caballero → Lord Caballero Supremo; Mago → Brujo → Archimago → Archimago Supremo; Pícaro → Asesino → Asesino Cruz → Asesino Cruz Supremo; Sacerdote → Sumo Sacerdote → Alto Sacerdote → Alto Sacerdote Supremo.
+  - Sprites propios por etapa (mismo pack CC-BY 3.0 de Charles Gabriel): Aprendiz/Alto Aprendiz, guerrero/caballero/paladín, mago/brujo/archimago, pícaro/ninja/samurai y sacerdote/ángel.
+  - Aviso de cambio de profesión en el diálogo de resultados y nuevo sonido/animación.
+  - Migración automática de la base de datos Room (v1 → v2) y compatibilidad con respaldos antiguos.
 
 ## Novedades de la v1.3
 
@@ -168,7 +179,7 @@ APK resultante: `app/build/outputs/apk/debug/app-debug.apk`.
 Instalar en un dispositivo/emulador conectado:
 
 ```bash
-adb install -r RPG-Life-v1.3.apk
+adb install -r RPG-Life-v1.4.apk
 ```
 
 ## Pruebas unitarias
@@ -218,6 +229,7 @@ anteriores a la 1.1 no tenían actualizador integrado.
   [Repositorio](https://github.com/designclarity/rpg-icon-mega-pack). Se seleccionaron 30 iconos de `png32/` y se
   escalaron con vecino más cercano a 128×128 mediante `python3 tools/install_icons.py`; las fuentes y la licencia
   están en `tools/assets/icons-megapack/`.
+- **Sprites de profesiones/renacimiento:** variantes de Charles Gabriel (CC-BY 3.0) seleccionadas de la misma hoja y extraídas con `tools/extract_job_sprites.py`.
 - **Fondo de escena, icono de la app, capas de evolución, aldeas y sonidos:** recursos originales de RPG Life,
   generados de forma reproducible con `python3 tools/generate_art.py` (fondo e icono) y `python3 tools/generate_extras.py` (evolución, aldeas y sonidos).
 - **Tipografías:** Press Start 2P y VT323 desde Google Fonts.

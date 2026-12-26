@@ -53,6 +53,7 @@ import com.karmas.rpglife.R
 import com.karmas.rpglife.data.Categories
 import com.karmas.rpglife.data.GameOutcome
 import com.karmas.rpglife.data.ItemType
+import com.karmas.rpglife.domain.JobSystem
 import com.karmas.rpglife.data.Rarity
 import com.karmas.rpglife.ui.SoundHelper
 import com.karmas.rpglife.ui.theme.PressStartFamily
@@ -312,6 +313,20 @@ fun OutcomeDialog(outcome: GameOutcome?, onDismiss: () -> Unit, onUndo: (() -> U
                     textAlign = TextAlign.Center
                 )
             }
+            if (outcome.jobChangedTo != null) {
+                Text(
+                    "¡CAMBIO DE PROFESIÓN!",
+                    fontFamily = PressStartFamily,
+                    fontSize = 12.sp,
+                    color = RpgColors.Cyan,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Text(
+                    "Ahora eres ${outcome.jobChangedTo}",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+                    color = RpgColors.Gold
+                )
+            }
             if (outcome.questsCompleted.isNotEmpty()) {
                 Text("Misiones completadas:", style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
                 outcome.questsCompleted.forEach {
@@ -461,8 +476,14 @@ fun evolutionTierColor(tier: Int): Color = when (tier.coerceIn(0, 4)) {
 }
 
 @Composable
-fun HeroSprite(appearance: Int, level: Int, modifier: Modifier = Modifier) {
-    val tier = evolutionTier(level)
+fun HeroSprite(characterClass: String, level: Int, rebirths: Int = 0, modifier: Modifier = Modifier) {
+    val job = JobSystem.jobFor(characterClass, level, rebirths)
+    val prestigeTier = when {
+        rebirths >= 2 -> 4
+        rebirths >= 1 -> 2
+        else -> 0
+    }
+    val tier = maxOf(evolutionTier(level), prestigeTier)
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         if (tier >= 1) {
             Box(
@@ -475,11 +496,29 @@ fun HeroSprite(appearance: Int, level: Int, modifier: Modifier = Modifier) {
                     )
             )
         }
-        PixelSprite(appearanceSprite(appearance), Modifier.fillMaxSize())
+        PixelSprite(jobSpriteRes(job.spriteKey), Modifier.fillMaxSize())
         if (tier >= 2) PixelSprite(R.drawable.sprite_aura, Modifier.fillMaxSize())
         if (tier >= 4) PixelSprite(R.drawable.sprite_wings, Modifier.fillMaxSize())
         if (tier >= 3) PixelSprite(R.drawable.sprite_crown, Modifier.fillMaxSize())
     }
+}
+
+fun jobSpriteRes(key: String): Int = when (key) {
+    "novice" -> R.drawable.sprite_novice
+    "high_novice" -> R.drawable.sprite_high_novice
+    "warrior" -> R.drawable.sprite_warrior
+    "mage" -> R.drawable.sprite_mage
+    "rogue" -> R.drawable.sprite_rogue
+    "priest" -> R.drawable.sprite_priest
+    "warrior_s2" -> R.drawable.sprite_warrior_s2
+    "warrior_s3" -> R.drawable.sprite_warrior_s3
+    "mage_s2" -> R.drawable.sprite_mage_s2
+    "mage_s3" -> R.drawable.sprite_mage_s3
+    "rogue_s2" -> R.drawable.sprite_rogue_s2
+    "rogue_s3" -> R.drawable.sprite_rogue_s3
+    "priest_s2" -> R.drawable.sprite_priest_s2
+    "priest_s3" -> R.drawable.sprite_priest_s3
+    else -> R.drawable.sprite_warrior
 }
 
 // ---------------- Aldea progresiva ----------------

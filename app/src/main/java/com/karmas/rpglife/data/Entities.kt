@@ -74,6 +74,7 @@ data class CharacterEntity(
     val totalXp: Long = 0L,
     val createdAt: Long,
     val appearance: Int = 0,
+    val rebirths: Int = 0,
     val equippedTitle: String? = null,
     val equippedCosmetic: String? = null
 )

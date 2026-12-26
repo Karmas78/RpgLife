@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,7 +38,6 @@ import com.karmas.rpglife.ui.components.RetroButton
 import com.karmas.rpglife.ui.components.RetroPanel
 import com.karmas.rpglife.ui.components.RetroTextField
 import com.karmas.rpglife.ui.components.SectionTitle
-import com.karmas.rpglife.ui.components.appearanceSprite
 import com.karmas.rpglife.ui.components.portraitSprite
 import com.karmas.rpglife.ui.theme.RpgColors
 
@@ -47,7 +45,6 @@ import com.karmas.rpglife.ui.theme.RpgColors
 fun CreateCharacterScreen(vm: GameViewModel) {
     var name by remember { mutableStateOf("") }
     var selectedClass by remember { mutableStateOf(CharacterClass.WARRIOR) }
-    var appearance by remember { mutableIntStateOf(0) }
     val classes = CharacterClass.all
 
     Column(
@@ -95,10 +92,7 @@ fun CreateCharacterScreen(vm: GameViewModel) {
                     cls = cls,
                     selected = selectedClass == cls,
                     modifier = Modifier.weight(1f),
-                    onClick = {
-                        selectedClass = cls
-                        appearance = index
-                    }
+                    onClick = { selectedClass = cls }
                 )
             }
         }
@@ -109,35 +103,19 @@ fun CreateCharacterScreen(vm: GameViewModel) {
                     cls = cls,
                     selected = selectedClass == cls,
                     modifier = Modifier.weight(1f),
-                    onClick = {
-                        selectedClass = cls
-                        appearance = index + 2
-                    }
+                    onClick = { selectedClass = cls }
                 )
             }
         }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Empezarás como Aprendiz. Tu profesión cambiará automáticamente a los niveles 10, 30 y 70; " +
+                "al llegar al nivel 99 podrás renacer y comenzar un nuevo ciclo como Alto Aprendiz.",
+            style = MaterialTheme.typography.bodySmall,
+            color = RpgColors.Muted
+        )
         Spacer(Modifier.height(12.dp))
-        SectionTitle("2. Apariencia")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (i in 0..3) {
-                Box(
-                    modifier = Modifier
-                        .size(68.dp)
-                        .background(RpgColors.Panel)
-                        .border(if (appearance == i) 2.dp else 1.dp, if (appearance == i) RpgColors.Gold else RpgColors.Panel3)
-                        .clickable { appearance = i }
-                        .padding(4.dp)
-                ) {
-                    PixelSprite(
-                        resId = appearanceSprite(i),
-                        modifier = Modifier.fillMaxSize(),
-                        contentDescription = "Apariencia ${i + 1}"
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        SectionTitle("3. Tu nombre de héroe")
+        SectionTitle("2. Tu nombre de héroe")
         RetroTextField(
             value = name,
             onValueChange = { if (it.length <= 20) name = it },
@@ -157,7 +135,7 @@ fun CreateCharacterScreen(vm: GameViewModel) {
         Spacer(Modifier.height(16.dp))
         RetroButton(
             text = "Comenzar aventura",
-            onClick = { vm.createCharacter(name, selectedClass, appearance) },
+            onClick = { vm.createCharacter(name, selectedClass, classes.indexOf(selectedClass)) },
             enabled = name.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
         )

@@ -181,6 +181,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repo.updateLogNote(logId, note) }
     }
 
+    fun rebirth(onResult: (GameOutcome) -> Unit = {}) {
+        viewModelScope.launch { onResult(repo.rebirth()) }
+    }
+
     fun deleteLog(logId: Long, onResult: (GameOutcome) -> Unit = {}) {
         viewModelScope.launch { onResult(repo.deleteLog(logId)) }
     }

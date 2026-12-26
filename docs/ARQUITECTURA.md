@@ -7,6 +7,7 @@
   - `SkillManager`: misma progresión, independiente para cada habilidad.
   - `RewardEngine`: calcula XP de actividad (base + unidades × XP/unidad), aplica límite diario y XP de habilidad (mitad del XP otorgado, mínimo 1). Genera el texto de desglose que ve el usuario.
   - `QuestLogic`: claves de periodo local (`daily-YYYY-MM-DD`, `weekly-YYYY-Www` ISO, `once`), coincidencias por actividad/categoría/habilidad, objetivo (minutos o sesiones) y racha de días.
+- `JobSystem`: profesiones por rama, umbrales de nivel (10/30/70; renacido 10/50), sprites por etapa y reglas de renacimiento (nivel 99).
 - `StatsCalculator`: instantánea pura de estadísticas (minutos, sesiones, XP, promedios, récords) agrupada por día, semana ISO, mes, categoría, actividad, día de la semana y franja horaria; acepta días de descanso para la racha flexible.
 - `ExperienceManager.fromTotalXp` / `SkillManager.fromTotalXp`: reconstruyen nivel y XP desde la XP total al corregir/eliminar registros.
 - **data/**: entidades Room y acceso a datos.
@@ -39,6 +40,13 @@
 - Paneles con doble borde pixelado y esquinas rectas.
 - Tipografías Press Start 2P (títulos) y VT323 (cuerpo).
 - Personajes y retratos: arte CC-BY 3.0 de Charles Gabriel (repack de Jorhlok, OpenGameArt), extraído con `tools/extract_characters.py` desde `tools/assets/`. Iconos, fondo e icono de app: originales generados con `tools/generate_art.py`. Escalado con vecino más cercano.
+
+## Profesiones y renacimiento (v1.4)
+
+- `CharacterEntity.rebirths` (migración Room 1→2) guarda el número de renacimientos; el nivel y el XP del nivel se reinician a 1/0 al renacer, pero `totalXp`, habilidades, inventario, logros, misiones, diario y estadísticas se conservan.
+- `JobSystem.jobFor(characterClass, level, rebirths)` deriva la profesión actual; `jobPath` devuelve el camino del ciclo; `nextJob` indica el próximo cambio.
+- Los avances de nivel y los cambios de profesión se comunican mediante `GameOutcome.jobChangedTo`.
+- Los sprites por etapa se extraen de la hoja CC-BY con `tools/extract_job_sprites.py`.
 
 ## Extensiones futuras
 
