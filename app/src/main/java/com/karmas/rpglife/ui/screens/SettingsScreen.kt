@@ -45,6 +45,7 @@ fun SettingsScreen(vm: GameViewModel) {
     val context = LocalContext.current
     val reminder by vm.reminderSettings.collectAsStateWithLifecycle()
     val soundEnabled by vm.soundEnabled.collectAsStateWithLifecycle()
+    val updateState by vm.updateState.collectAsStateWithLifecycle()
     val lastAutoBackup by vm.lastAutoBackup.collectAsStateWithLifecycle()
     var hourText by remember { mutableStateOf(reminder.hour.toString()) }
     var minuteText by remember { mutableStateOf(reminder.minute.toString()) }
@@ -223,10 +224,21 @@ fun SettingsScreen(vm: GameViewModel) {
             )
         }
 
+        SectionTitle("Guía rápida")
+        RetroPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("• Actividad: Actividades → elegir → «Registrar» (1 minuto ya cuenta) o «Temporizador».", style = MaterialTheme.typography.bodySmall)
+                Text("• Libro, audiolibro, juego o curso: Más → Biblioteca → «+ Nuevo» y luego «Marcar terminado» / «Marcar completado».", style = MaterialTheme.typography.bodySmall)
+                Text("• Misiones diarias y semanales: se renuevan solas y avanzan al registrar actividades o terminar elementos de la biblioteca.", style = MaterialTheme.typography.bodySmall)
+                Text("• Profesiones: cambias automáticamente a los niveles 10, 30 y 70; al 99 puedes renacer en Personaje (y repetir).", style = MaterialTheme.typography.bodySmall)
+                Text("• Estadísticas y minutos: Más → Estadísticas; el historial está en Más → Historial y las notas del día en Más → Diario de aventuras.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
         SectionTitle("Acerca de")
         RetroPanel(modifier = Modifier.fillMaxWidth()) {
             Column {
-                Text("RPG Life 1.0", style = MaterialTheme.typography.titleSmall, color = RpgColors.Text)
+                Text("RPG Life ${updateState.currentVersionName.ifBlank { "1.5" }}", style = MaterialTheme.typography.titleSmall, color = RpgColors.Text)
                 Text(
                     "Tu progreso real convertido en una aventura RPG retro de 16 bits. " +
                         "Android nativo · Kotlin · Jetpack Compose · Room · datos locales.",

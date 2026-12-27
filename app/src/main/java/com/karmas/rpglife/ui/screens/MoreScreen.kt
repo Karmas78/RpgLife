@@ -57,7 +57,7 @@ fun MoreScreen(
         Triple("Estadísticas", "Gráficos, calendario y resumen", R.drawable.ic_star) to onOpenStats,
         Triple("Diario de aventuras", "Notas de tus actividades, día a día", R.drawable.ic_tab_quests) to onOpenDiary,
         Triple("Salud (Health Connect)", "Sugerencias de pasos y ejercicios", R.drawable.ic_skill_vitalidad) to onOpenHealth,
-        Triple("Biblioteca", "Libros, audiolibros, juegos y cursos", R.drawable.ic_book) to onOpenLibrary,
+        Triple("Biblioteca", "Libros, audiolibros, juegos y cursos · cómo marcarlos terminados", R.drawable.ic_book) to onOpenLibrary,
         Triple("Configuración", "Recordatorios, respaldos y privacidad", R.drawable.ic_skill_disciplina) to onOpenSettings,
         Triple("Actualizaciones", updateSubtitle, R.drawable.ic_star) to onOpenUpdates
     )

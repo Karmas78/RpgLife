@@ -12,8 +12,14 @@ el personaje gana XP, sube de nivel, desarrolla habilidades, completa misiones, 
 ## Estado
 
 - Proyecto completo en `RpgLife/`, compilado y con pruebas unitarias aprobadas.
-- APK instalable: `RPG-Life-v1.4.apk` (en la raíz del proyecto).
+- APK instalable: `RPG-Life-v1.5.apk` (en la raíz del proyecto).
 - Funciona sin conexión y sin cuentas. Solo el actualizador consulta el canal de actualizaciones (GitHub Releases) cuando se abre Más o se pulsa «Buscar actualización».
+
+## Novedades de la v1.5
+
+- **Biblioteca más clara**: panel de instrucciones, botones «Marcar terminado» / «Marcar completado» y accesos directos desde Inicio y Más para registrar que terminaste un libro, audiolibro, juego o curso.
+- **Nueva aldea pixel art**: estilo cálido de día/atardecer, con casas detalladas, plaza, río, puente, molino, biblioteca, torre y castillo; sigue creciendo en 10 niveles con la XP total.
+- **Guía rápida** dentro de Configuración y textos de versión dinámicos; revisión general de textos de la interfaz.
 
 ## Novedades de la v1.4
 
@@ -179,7 +185,7 @@ APK resultante: `app/build/outputs/apk/debug/app-debug.apk`.
 Instalar en un dispositivo/emulador conectado:
 
 ```bash
-adb install -r RPG-Life-v1.4.apk
+adb install -r RPG-Life-v1.5.apk
 ```
 
 ## Pruebas unitarias
@@ -231,7 +237,7 @@ anteriores a la 1.1 no tenían actualizador integrado.
   están en `tools/assets/icons-megapack/`.
 - **Sprites de profesiones/renacimiento:** variantes de Charles Gabriel (CC-BY 3.0) seleccionadas de la misma hoja y extraídas con `tools/extract_job_sprites.py`.
 - **Fondo de escena, icono de la app, capas de evolución, aldeas y sonidos:** recursos originales de RPG Life,
-  generados de forma reproducible con `python3 tools/generate_art.py` (fondo e icono) y `python3 tools/generate_extras.py` (evolución, aldeas y sonidos).
+  generados de forma reproducible con `python3 tools/generate_art.py` (fondo e icono), `python3 tools/generate_extras.py` (evolución y sonidos) y `python3 tools/generate_village.py` (aldeas).
 - **Tipografías:** Press Start 2P y VT323 desde Google Fonts.
 
 Créditos completos en `tools/assets/CREDITS.md` y `tools/assets/icons-megapack/CREDITS.md`. Los créditos también

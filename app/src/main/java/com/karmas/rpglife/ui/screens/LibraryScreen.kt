@@ -81,10 +81,25 @@ fun LibraryScreen(vm: GameViewModel) {
             tabs.forEach { (key, label) -> ChoiceTag(label, tab == key) { tab = key } }
         }
         Spacer(Modifier.height(10.dp))
+        RetroPanel(modifier = Modifier.fillMaxWidth(), borderColor = RpgColors.Cyan) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("¿Cómo marcar un libro, audiolibro, juego o curso como terminado?", style = MaterialTheme.typography.titleSmall, color = RpgColors.Cyan)
+                Text(
+                    "1) Pulsa «+ Nuevo» y elige la pestaña correcta (Libros, Audiolibros, Videojuegos o Cursos).\n" +
+                        "2) Si quieres, avanza con «+ Páginas», «+ Minutos» o «+ Avance».\n" +
+                        "3) Pulsa «Marcar terminado» (o «Marcar completado» en Videojuegos).\n" +
+                        "Al hacerlo recibes XP, se cierra la fecha de fin y se completan las misiones especiales relacionadas. " +
+                        "Solo se puede otorgar la recompensa una vez por elemento.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RpgColors.Text
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
 
         when (tab) {
             "BOOK" -> {
-                if (books.isEmpty()) Text("Aún no hay libros. Agrega uno para empezar tu biblioteca.", style = MaterialTheme.typography.bodySmall)
+                if (books.isEmpty()) Text("Aún no hay libros. Pulsa «+ Nuevo» para agregar el primero y luego podrás marcarlo como terminado.", style = MaterialTheme.typography.bodySmall)
                 books.forEach { book ->
                     val completed = book.status == "COMPLETED"
                     RetroPanel(modifier = Modifier.fillMaxWidth(), borderColor = if (completed) RpgColors.Green else RpgColors.GoldDim) {
@@ -113,7 +128,7 @@ fun LibraryScreen(vm: GameViewModel) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (!completed) {
                                     RetroOutlinedButton("+ Páginas", onClick = { pagesDialog = book }, modifier = Modifier.weight(1f))
-                                    RetroButton("Terminar", onClick = { vm.completeBook(book.id) { outcome = it } }, modifier = Modifier.weight(1f))
+                                    RetroButton("Marcar terminado", onClick = { vm.completeBook(book.id) { outcome = it } }, modifier = Modifier.weight(1f))
                                 }
                                 RetroOutlinedButton("Eliminar", onClick = { vm.deleteBook(book) }, color = RpgColors.Red)
                             }
@@ -123,7 +138,7 @@ fun LibraryScreen(vm: GameViewModel) {
                 }
             }
             "AUDIOBOOK" -> {
-                if (audiobooks.isEmpty()) Text("Aún no hay audiolibros registrados.", style = MaterialTheme.typography.bodySmall)
+                if (audiobooks.isEmpty()) Text("Aún no hay audiolibros. Pulsa «+ Nuevo» para agregar uno y luego podrás marcarlo como terminado.", style = MaterialTheme.typography.bodySmall)
                 audiobooks.forEach { item ->
                     val completed = item.status == "COMPLETED"
                     RetroPanel(modifier = Modifier.fillMaxWidth(), borderColor = if (completed) RpgColors.Green else RpgColors.GoldDim) {
@@ -146,7 +161,7 @@ fun LibraryScreen(vm: GameViewModel) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (!completed) {
                                     RetroOutlinedButton("+ Minutos", onClick = { minutesDialog = item }, modifier = Modifier.weight(1f))
-                                    RetroButton("Terminar", onClick = { vm.completeAudiobook(item.id) { outcome = it } }, modifier = Modifier.weight(1f))
+                                    RetroButton("Marcar terminado", onClick = { vm.completeAudiobook(item.id) { outcome = it } }, modifier = Modifier.weight(1f))
                                 }
                                 RetroOutlinedButton("Eliminar", onClick = { vm.deleteAudiobook(item) }, color = RpgColors.Red)
                             }
@@ -156,7 +171,7 @@ fun LibraryScreen(vm: GameViewModel) {
                 }
             }
             "GAME" -> {
-                if (games.isEmpty()) Text("Aún no hay videojuegos registrados.", style = MaterialTheme.typography.bodySmall)
+                if (games.isEmpty()) Text("Aún no hay videojuegos. Pulsa «+ Nuevo» para agregar uno y luego podrás marcarlo como completado.", style = MaterialTheme.typography.bodySmall)
                 games.forEach { game ->
                     val completed = game.status == "COMPLETED"
                     RetroPanel(modifier = Modifier.fillMaxWidth(), borderColor = if (completed) RpgColors.Green else RpgColors.GoldDim) {
@@ -172,7 +187,7 @@ fun LibraryScreen(vm: GameViewModel) {
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (!completed) {
-                                    RetroButton("Completar", onClick = { vm.completeGame(game.id) { outcome = it } }, modifier = Modifier.weight(1f))
+                                    RetroButton("Marcar completado", onClick = { vm.completeGame(game.id) { outcome = it } }, modifier = Modifier.weight(1f))
                                 }
                                 RetroOutlinedButton("Eliminar", onClick = { vm.deleteGame(game) }, color = RpgColors.Red)
                             }
@@ -182,7 +197,7 @@ fun LibraryScreen(vm: GameViewModel) {
                 }
             }
             "COURSE" -> {
-                if (courses.isEmpty()) Text("Aún no hay cursos o proyectos registrados.", style = MaterialTheme.typography.bodySmall)
+                if (courses.isEmpty()) Text("Aún no hay cursos o proyectos. Pulsa «+ Nuevo» para agregar uno y luego podrás marcarlo como terminado.", style = MaterialTheme.typography.bodySmall)
                 courses.forEach { course ->
                     val completed = course.status == "COMPLETED"
                     RetroPanel(modifier = Modifier.fillMaxWidth(), borderColor = if (completed) RpgColors.Green else RpgColors.GoldDim) {
@@ -199,7 +214,7 @@ fun LibraryScreen(vm: GameViewModel) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (!completed) {
                                     RetroOutlinedButton("+ Avance", onClick = { progressDialog = course }, modifier = Modifier.weight(1f))
-                                    RetroButton("Terminar", onClick = { vm.completeCourse(course.id) { outcome = it } }, modifier = Modifier.weight(1f))
+                                    RetroButton("Marcar terminado", onClick = { vm.completeCourse(course.id) { outcome = it } }, modifier = Modifier.weight(1f))
                                 }
                                 RetroOutlinedButton("Eliminar", onClick = { vm.deleteCourse(course) }, color = RpgColors.Red)
                             }

@@ -237,6 +237,7 @@ fun MainNavigation(vm: GameViewModel, pendingNav: MutableState<String?>) {
                                 onOpenQuests = { tab = "quests" },
                                 onOpenStats = { tab = "more"; sub = "stats" },
                                 onOpenCharacter = { tab = "character" },
+                                onOpenLibrary = { tab = "more"; sub = "library" },
                                 onContinueTimer = { id -> timerActivityId = id }
                             )
                             "quests" -> QuestsScreen(vm)

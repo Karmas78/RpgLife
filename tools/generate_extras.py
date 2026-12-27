@@ -270,8 +270,10 @@ def scene_for(level):
     return im
 
 
-for lvl in range(1, 11):
-    scene = scene_for(lvl)
-    scene.resize((SW * 2, SH * 2), Image.NEAREST).save(os.path.join(OUT, f"village_{lvl}.png"))
+# Las aldeas ahora se generan con tools/generate_village.py (estilo cálido de aldea).
+# El código anterior queda como referencia histórica y no se ejecuta.
+# for lvl in range(1, 11):
+#     scene = scene_for(lvl)
+#     scene.resize((SW * 2, SH * 2), Image.NEAREST).save(os.path.join(OUT, f"village_{lvl}.png"))
 
-print("sonidos, capas de evolución y 10 aldeas generados")
+print("sonidos y capas de evolución generados (las aldeas se generan con generate_village.py)")

@@ -81,6 +81,7 @@ fun HomeScreen(
     onOpenQuests: () -> Unit,
     onOpenStats: () -> Unit,
     onOpenCharacter: () -> Unit,
+    onOpenLibrary: () -> Unit,
     onContinueTimer: (String) -> Unit
 ) {
     val character by vm.character.collectAsStateWithLifecycle()
@@ -523,6 +524,24 @@ fun HomeScreen(
                         )
                     }
                 }
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        RetroPanel(modifier = Modifier.fillMaxWidth(), borderColor = RpgColors.Cyan) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Biblioteca", style = MaterialTheme.typography.titleSmall, color = RpgColors.Cyan)
+                Text(
+                    "¿Terminaste un libro, audiolibro, juego o curso? Márcalo como terminado para recibir su XP y avanzar las misiones especiales.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RpgColors.Text
+                )
+                RetroOutlinedButton(
+                    "Abrir Biblioteca",
+                    onClick = onOpenLibrary,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = RpgColors.Cyan
+                )
             }
         }
 
